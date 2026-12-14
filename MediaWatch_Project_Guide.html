@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MediaWatch — Project Guide</title>
+<style>
+@page{size:A4;margin:17mm}body{font:10.2pt Arial;color:#18243a;line-height:1.5}h1{font-size:30pt;margin:0;color:#15233f}h2{font-size:17pt;border-bottom:2px solid #d59d10;padding-bottom:4px;margin-top:27px}h3{font-size:12.5pt;margin:17px 0 5px}h4{margin:12px 0 3px}table{border-collapse:collapse;width:100%;margin:8px 0 14px}th{background:#15233f;color:white}td,th{border:1px solid #d5dce5;padding:7px;text-align:left;vertical-align:top}tr:nth-child(even){background:#f6f8fb}code{background:#eef1f5;padding:1px 4px;border-radius:3px;font-family:Consolas;font-size:9pt}pre,.diagram{background:#15233f;color:#f4f7fb;padding:12px;border-radius:5px;white-space:pre-wrap;font:8.8pt Consolas;line-height:1.45}.cover{min-height:245mm;padding-top:60mm}.tag{display:inline-block;background:#e8c547;padding:5px 10px;font-weight:bold;font-size:9pt;letter-spacing:1px}.sub{font-size:15pt;color:#53647c;max-width:610px}.note{background:#fff7d8;border-left:4px solid #e8c547;padding:9px 12px}.warn{background:#fff0f0;border-left:4px solid #bd3c3c;padding:9px 12px}.break{page-break-before:always}.qa{page-break-inside:avoid}.q{font-weight:bold;margin:14px 0 3px}
+</style></head><body>
+<section class="cover"><span class="tag">DETAILED PROJECT GUIDE &amp; INTERVIEW PREPARATION</span>
+<h1>MediaWatch</h1><p class="sub">A full-stack NLP web application that inspects text for emotional manipulation, toxicity, framing, suspicious narrative patterns, psychological triggers, and influential words.</p>
+<p><b>Built with:</b> React + Vite · FastAPI · PostgreSQL · SQLAlchemy · Hugging Face Transformers · JWT · bcrypt</p>
+<div class="note"><b>Accurate project claim:</b> MediaWatch provides model-based linguistic indicators. It is a decision-support tool; it does not prove intent, truth, or misinformation.</div></section>
+
+<h2>1. Project overview</h2>
+<p>MediaWatch helps a reader examine how a piece of media language may try to influence them. A signed-in user pastes an article, social-media post, headline, or transcript. The backend sends the text through four pretrained NLP pipelines and two explainable rule-based modules. It combines the outputs into a manipulation score, saves the result in PostgreSQL, and returns data that React displays in a visual dashboard.</p>
+<h3>User flow</h3><ol><li>User signs up or logs in.</li><li>The frontend saves the JWT token and email in browser localStorage.</li><li>User pastes text into the Analyze page.</li><li>Axios calls <code>POST /analyze/</code> with the JWT bearer token.</li><li>FastAPI validates the text, runs analyses, computes the final score, and saves a history record.</li><li>The dashboard presents scores, emotion distribution, framing, trigger highlights, important words, and a plain-English summary.</li></ol>
+
+<h2>2. Architecture</h2>
+<div class="diagram">React + Vite browser (localhost:5173)
+          │ Axios HTTP; Authorization: Bearer &lt;JWT&gt;
+          ▼
+FastAPI backend (localhost:8000)
+  ├─ Auth router: signup/login, JWT creation
+  ├─ Analyze router: orchestrates NLP and response
+  ├─ Services: emotion, toxicity, framing, zero-shot, rules, explanation
+  └─ SQLAlchemy CRUD layer
+          ▼
+PostgreSQL
+  ├─ users
+  └─ analysis_history</div>
+
+<h2>3. Technology stack</h2>
+<table><tr><th>Technology</th><th>Where used</th><th>Why it is used</th></tr>
+<tr><td>React 18</td><td>Frontend</td><td>Creates interactive, stateful pages for authentication, analysis results, and history.</td></tr>
+<tr><td>Vite</td><td>Frontend build tool</td><td>Fast development server and production frontend build.</td></tr>
+<tr><td>React Router</td><td><code>App.jsx</code></td><td>Client-side routes: Home, Analyze, History, and Auth.</td></tr>
+<tr><td>Axios</td><td><code>api/client.js</code></td><td>HTTP client. A request interceptor adds the stored JWT automatically.</td></tr>
+<tr><td>Recharts</td><td>Emotion chart component</td><td>Renders model emotion values visually.</td></tr>
+<tr><td>FastAPI</td><td><code>backend/main.py</code></td><td>Python REST API framework with validation and interactive <code>/docs</code>.</td></tr>
+<tr><td>Pydantic</td><td><code>models/schemas.py</code></td><td>Defines and validates the API request/response contract.</td></tr>
+<tr><td>SQLAlchemy</td><td><code>database/</code></td><td>ORM mapping Python classes to relational PostgreSQL tables.</td></tr>
+<tr><td>PostgreSQL</td><td>Database</td><td>Stores users and persistent analysis history.</td></tr>
+<tr><td>Transformers</td><td><code>services/</code></td><td>Loads pretrained Hugging Face NLP models through pipeline APIs.</td></tr>
+<tr><td>JWT / python-jose</td><td><code>routers/auth.py</code></td><td>Creates signed tokens so requests can be associated with a user.</td></tr>
+<tr><td>bcrypt</td><td><code>database/crud.py</code></td><td>Hashes passwords; plain text passwords are never stored.</td></tr></table>
+
+<h2>4. Frontend modules</h2>
+<table><tr><th>Module</th><th>Responsibility</th></tr>
+<tr><td><code>src/App.jsx</code></td><td>Creates BrowserRouter, loads Navbar, and maps paths to page components.</td></tr>
+<tr><td><code>pages/Home.jsx</code></td><td>Landing page describing the platform and the models used.</td></tr>
+<tr><td><code>pages/Auth.jsx</code></td><td>Login/signup form. Saves <code>access_token</code> and <code>userEmail</code> in localStorage and navigates to Analyze.</td></tr>
+<tr><td><code>pages/Analyze.jsx</code></td><td>Requires a token, handles input/loading/errors, invokes analysis, and assembles the results dashboard.</td></tr>
+<tr><td><code>pages/History.jsx</code></td><td>Requires a token and fetches <code>GET /analyze/history</code>; shows prior saved analyses.</td></tr>
+<tr><td><code>api/client.js</code></td><td>Configures Axios base URL from <code>VITE_API_URL</code> or localhost:8000 and attaches a bearer token.</td></tr>
+<tr><td><code>InputPanel</code></td><td>Captures pasted text and triggers analysis.</td></tr>
+<tr><td><code>ScoreCard</code></td><td>Shows a score and severity label.</td></tr>
+<tr><td><code>EmotionChart</code></td><td>Displays emotion scores graphically.</td></tr>
+<tr><td><code>BiasIndicator</code></td><td>Shows framing label and confidence.</td></tr>
+<tr><td><code>HighlightedText</code></td><td>Highlights fear, anger, guilt, and tribal trigger phrases in original text.</td></tr></table>
+
+<h2>5. Backend modules</h2>
+<h3>main.py — API composition</h3><p>Creates the FastAPI application, loads environment variables, enables CORS for the Vite development origin, and includes the authentication and analysis routers. The root route is a simple API health check.</p>
+<h3>models/schemas.py — API contract</h3><p><code>AnalyzeRequest</code> expects a text string. <code>AnalyzeResponse</code> declares every result field sent to the frontend. User and token schemas define signup/login payloads and responses. This makes the API predictable and validates data before it reaches application logic.</p>
+<h3>routers/auth.py — authentication</h3><p><code>POST /auth/signup</code> rejects duplicate emails, bcrypt-hashes the password, creates a User record, and returns a signed JWT. <code>POST /auth/login</code> retrieves a user, verifies the bcrypt hash, and returns a 24-hour JWT containing the email as its subject claim.</p>
+<h3>routers/analyze.py — orchestration</h3><p><code>POST /analyze/</code> strips whitespace, rejects empty input and text shorter than 20 characters, invokes all services, creates the response, extracts the optional authenticated email, stores the analysis, and returns JSON. <code>GET /analyze/history</code> returns saved records for the logged-in user.</p>
+<h3>database/db.py and crud.py — persistence</h3><p><code>db.py</code> builds the SQLAlchemy engine from <code>DATABASE_URL</code>, defines the <code>users</code> and <code>analysis_history</code> models, and provides a request-scoped database session. <code>crud.py</code> keeps database operations separate: create user, look up user, verify password, save an analysis, and query history.</p>
+
+<h2>6. The NLP pipeline in detail</h2>
+<h3>Emotion service</h3><p><code>j-hartmann/emotion-english-distilroberta-base</code> returns confidence for anger, disgust, fear, joy, neutral, sadness, and surprise. The code sorts outputs, selects the highest as the dominant emotion, and converts 0–1 confidence to percentages. The transformer is cached with <code>@lru_cache(maxsize=1)</code>, so it loads once per backend process.</p>
+<h3>Toxicity service</h3><p><code>unitary/toxic-bert</code> classifies text as toxic or non-toxic. If toxic, its confidence is converted to the score; if non-toxic, confidence is inverted. The result is also labelled Low, Moderate, or High.</p>
+<h3>Framing service</h3><p><code>cardiffnlp/twitter-roberta-base-sentiment</code> supplies negative, neutral, and positive sentiment scores. The project maps these to Negative framing, Neutral, and Positive framing. This is a measure of emotional framing—not a political ideology classifier.</p>
+<h3>Misinformation-pattern service</h3><p><code>facebook/bart-large-mnli</code> performs zero-shot classification with candidates: misinformation, unverified claim, factual and accurate, conspiracy theory, and exaggerated claim. The suspicious score is <code>1 - factual-and-accurate confidence</code>; the strongest non-factual label is returned when suspicion is high.</p>
+<div class="warn"><b>Critical limitation:</b> Zero-shot classification is not fact checking. It does not search sources, verify statements, or establish factual accuracy.</div>
+<h3>Rule-based trigger service</h3><p><code>manipulation_service.py</code> identifies explicit fear, anger, guilt, and tribal phrases. It also uses regex patterns for absolutes (everyone/never), hidden-secret framing, urgency terms, repeated exclamation marks, coercive calls to action, and “they/them” othering language. Rules are valuable because the user can see why a phrase was highlighted.</p>
+<h3>Explainability service</h3><p><code>explainer.py</code> removes stopwords, counts remaining terms, and boosts a curated list of high-impact words by 3.5×. It returns the top ten. The code calls the response field <code>shap_top_words</code>, but this is a fast SHAP-like heuristic, not true SHAP attribution.</p>
+
+<h2>7. Manipulation score formula</h2>
+<pre>Final manipulation score =
+  40% × emotion component
++ 25% × toxicity score
++ 20% × trigger-density component
++ 15% × regex-pattern component</pre>
+<ul><li>Fear, anger, and disgust are treated as more manipulation-associated emotions.</li><li>Trigger density is detected triggers divided by number of words, scaled and capped at 100.</li><li>Each regex category that matches adds 15 to a pattern component, capped at 100.</li><li>The final score is capped at 100: Low under 35, Moderate from 35 to under 65, High from 65.</li></ul>
+<div class="note"><b>Best explanation:</b> This is a transparent weighted heuristic. It is not a trained, calibrated ground-truth manipulation classifier.</div>
+
+<h2>8. Database and API</h2>
+<table><tr><th>Table</th><th>Important fields</th><th>Role</th></tr>
+<tr><td><code>users</code></td><td>id, unique email, hashed_password, created_at</td><td>Authentication identity records.</td></tr>
+<tr><td><code>analysis_history</code></td><td>id, user_email, text snippet/full text, scores, labels, summary, created_at</td><td>Persistent result history linked by user email.</td></tr></table>
+<table><tr><th>Route</th><th>Purpose</th></tr>
+<tr><td><code>GET /</code></td><td>Backend status response.</td></tr>
+<tr><td><code>POST /auth/signup</code></td><td>Creates user and returns JWT.</td></tr>
+<tr><td><code>POST /auth/login</code></td><td>Verifies credentials and returns JWT.</td></tr>
+<tr><td><code>POST /analyze/</code></td><td>Runs analysis, saves it, and returns dashboard values.</td></tr>
+<tr><td><code>GET /analyze/history</code></td><td>Returns prior analyses for the token’s user.</td></tr></table>
+
+<h2>9. Security, limits, and next improvements</h2>
+<h3>Already implemented</h3><ul><li>bcrypt password hashing.</li><li>JWT bearer authentication for normal frontend calls.</li><li>Environment variables for database connection and signing secret.</li><li>CORS restricted to the local frontend and a configured deployment URL.</li><li>Pipeline caching to avoid model reloads per request.</li></ul>
+<h3>Limitations to mention honestly</h3><ul><li>Information labels are model indicators, not proof.</li><li>Bias/framing is derived from sentiment, not political-bias detection.</li><li>Tokens in localStorage are simpler but less resistant to XSS than secure HTTP-only cookies.</li><li>The backend accepts optional authentication for analysis even though the UI requires login.</li><li>No tests, migrations, rate limiting, password policy, or model-quality evaluation suite are present.</li></ul>
+<h3>Production improvements</h3><ol><li>Add pinned backend requirements and automated tests.</li><li>Use Alembic database migrations.</li><li>Make authentication a shared FastAPI dependency and strengthen session security.</li><li>Add rate limiting, logging, monitoring, and error handling.</li><li>Use retrieval and cited sources for factual claims instead of a single zero-shot score.</li><li>Evaluate and calibrate the heuristic against labelled data.</li><li>Move costly model inference to workers/queues for scale.</li></ol>
+
+<h2 class="break">10. Interview questions with answers</h2>
+<div class="qa"><p class="q">1. Explain MediaWatch in one minute.</p><p>MediaWatch is a hybrid NLP web app that helps users inspect potentially manipulative media language. React provides the dashboard; FastAPI coordinates four transformer models plus rule-based trigger detection. The app returns emotional, toxicity, framing, suspicious-pattern, and explanation signals, builds a weighted manipulation score, and saves results in PostgreSQL for each user.</p></div>
+<div class="qa"><p class="q">2. Why combine ML with rule-based logic?</p><p>Models capture context and semantic patterns, while rules surface specific visible evidence like urgency, absolutes, or guilt phrases. The hybrid design makes the score more explainable and gives the UI phrases it can highlight.</p></div>
+<div class="qa"><p class="q">3. How is manipulation calculated?</p><p>It is a weighted heuristic: 40% emotional intensity, 25% toxicity, 20% trigger density, and 15% rhetorical-pattern matches. I would describe it as an interpretable decision-support score, not a factual label.</p></div>
+<div class="qa"><p class="q">4. What is the difference between toxicity, framing, and manipulation?</p><p>Toxicity is harmful/offensive language. Framing is the emotional tone—negative, neutral, or positive. Manipulation is the broader composite of emotional intensity, toxicity, trigger phrases, and rhetorical tactics. Text can be non-toxic but still manipulative through fear or urgency.</p></div>
+<div class="qa"><p class="q">5. Does the application fact-check text?</p><p>No. The zero-shot model flags suspicious linguistic patterns. Proper fact checking would require claim extraction, evidence retrieval, source credibility assessment, and ideally human review.</p></div>
+<div class="qa"><p class="q">6. How does login work?</p><p>The backend hashes passwords with bcrypt. Login verifies the hash and returns a signed JWT. Axios places it in the Authorization header, and the backend decodes it to associate analysis history with the email.</p></div>
+<div class="qa"><p class="q">7. Why bcrypt?</p><p>bcrypt is deliberately slow and salted, making password cracking harder than with a fast general-purpose hash.</p></div>
+<div class="qa"><p class="q">8. What is CORS?</p><p>CORS is a browser policy. The React development server and FastAPI server use different ports, so FastAPI explicitly permits the trusted frontend origin to make API calls.</p></div>
+<div class="qa"><p class="q">9. How do you improve performance?</p><p>Each transformer pipeline is cached with lru_cache, so it loads once rather than per request. For production I would add model warm-up, batching/queues, metrics, and possibly GPU workers.</p></div>
+<div class="qa"><p class="q">10. What would you change first for production?</p><p>I would add tests and pinned dependencies, strengthen auth and secret handling, introduce migrations/rate limits, clearly separate fact verification from language-risk signals, and evaluate the score against labelled examples.</p></div>
+<div class="qa"><p class="q">11. What ethical concern is most important?</p><p>Users may treat a model score as proof. The UI must state that outputs are indicators with false positives and context limits, and should never be the only basis for moderation or reputational decisions.</p></div>
+<div class="qa"><p class="q">12. What is your strongest project design decision?</p><p>The hybrid design: pretrained NLP offers broader contextual signals, while explicit trigger rules and ranked words make results understandable rather than a black-box number.</p></div>
+
+<h2>11. Suggested demo script</h2>
+<ol><li>State the problem: persuasive text can use emotion and rhetoric to shape judgment.</li><li>Log in and explain bcrypt plus JWT.</li><li>Paste emotionally loaded content and submit it.</li><li>Explain each score and point to highlighted trigger phrases and the influential-word list.</li><li>Show history to demonstrate PostgreSQL persistence.</li><li>Finish by naming the zero-shot fact-checking limitation and your planned improvements.</li></ol>
+<div class="note"><b>Memorable interview line:</b> “MediaWatch is a hybrid NLP decision-support system: transformers provide contextual signals, rules provide visible linguistic evidence, and a transparent heuristic combines them into an explainable score.”</div>
+</body></html>

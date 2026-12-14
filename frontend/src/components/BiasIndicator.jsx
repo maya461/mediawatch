@@ -9,7 +9,7 @@ export default function BiasIndicator({ biasLabel, biasScore }) {
     return 50;
   };
 
-  const position = Math.min(Math.max(getPosition(), 5), 95); // clamp 5–95%
+  const position = Math.min(Math.max(getPosition(), 5), 95); // clamp from 5 to 95 percent
 
   const getColor = () => {
     if (biasLabel === "Neutral") return "var(--green)";
@@ -47,7 +47,7 @@ export default function BiasIndicator({ biasLabel, biasScore }) {
 
       {/* Slider track */}
       <div style={{ position: "relative", marginBottom: "0.5rem" }}>
-        {/* Track background — gradient */}
+        {/* Track background gradient */}
         <div style={{
           height: "6px",
           borderRadius: "3px",
