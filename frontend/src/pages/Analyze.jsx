@@ -10,39 +10,33 @@ import BiasIndicator from "../components/BiasIndicator.jsx";
 function LoginWall() {
   const navigate = useNavigate();
   return (
-    <main style={{ minHeight: "70vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
-      <div style={{ textAlign: "center", maxWidth: "380px" }}>
+    <main className="auth-shell">
+      <div className="login-card" style={{ textAlign: "center" }}>
         <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--accent)", letterSpacing: "0.1em", marginBottom: "1rem" }}>
-          ACCESS RESTRICTED
+          YOUR READING SPACE
         </div>
         <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "2rem", fontWeight: 400, color: "var(--text)", marginBottom: "0.75rem" }}>
-          Login to analyze content
+          Sign in to get started
         </h2>
         <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.6, marginBottom: "2rem" }}>
-          Create a free account to analyze media, detect manipulation, and save your history.
+          Create a free account to analyze a piece of media and keep your reading history in one place.
         </p>
         <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center" }}>
           <button
             onClick={() => navigate("/auth")}
-            style={{
-              background: "var(--accent)", color: "#000", border: "none",
-              borderRadius: "4px", padding: "0.6rem 1.5rem",
-              fontFamily: "var(--font-mono)", fontSize: "0.78rem",
-              letterSpacing: "0.06em", cursor: "pointer",
-            }}
+            className="button-primary"
           >
-            LOGIN →
+            Log in
           </button>
           <button
             onClick={() => navigate("/auth")}
             style={{
-              background: "transparent", color: "var(--text-muted)",
-              border: "1px solid var(--border)", borderRadius: "4px",
-              padding: "0.6rem 1.5rem", fontFamily: "var(--font-mono)",
-              fontSize: "0.78rem", letterSpacing: "0.06em", cursor: "pointer",
+              background: "transparent", color: "var(--text)",
+              border: "1px solid var(--border)", borderRadius: "999px",
+              padding: "0.6rem 1.2rem", fontSize: "0.82rem", fontWeight: 600, cursor: "pointer",
             }}
           >
-            SIGN UP
+            Create account
           </button>
         </div>
       </div>
@@ -79,15 +73,11 @@ export default function Analyze() {
   };
 
   return (
-    <main style={{ maxWidth: "960px", margin: "0 auto", padding: "2.5rem 2rem" }}>
-
-      <div style={{ marginBottom: "1.75rem" }}>
-        <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.8rem", fontWeight: 400, color: "var(--text)", marginBottom: "0.25rem" }}>
-          Analyze Content
-        </h2>
-        <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
-          Paste any text — article, tweet, headline, transcript.
-        </p>
+    <main className="page-shell">
+      <div className="page-heading">
+        <div className="eyebrow">Take a closer look</div>
+        <h1>Analyze a piece of writing</h1>
+        <p>Paste a passage below to explore its tone, language, and framing.</p>
       </div>
 
       <div style={{ marginBottom: "2rem" }}>
@@ -105,49 +95,37 @@ export default function Analyze() {
       )}
 
       {loading && (
-        <div style={{ textAlign: "center", padding: "3rem", fontFamily: "var(--font-mono)", fontSize: "0.8rem", color: "var(--text-muted)", letterSpacing: "0.06em" }}>
-          <div style={{ marginBottom: "0.5rem", color: "var(--accent)" }}>ANALYZING</div>
-          Running 4 models — may take 10–20s on first load...
+        <div className="content-card" style={{ textAlign: "center", padding: "2.5rem", color: "var(--text-muted)" }}>
+          <div style={{ marginBottom: "0.4rem", color: "var(--accent)", fontWeight: 600 }}>Reading through it…</div>
+          This can take a little longer the first time while the analysis models start up.
         </div>
       )}
 
       {result && !loading && (
         <div>
-          {/* Summary banner */}
-          <div style={{
-            background: "var(--surface)", border: "1px solid var(--border)",
-            borderLeft: "3px solid var(--accent)", borderRadius: "0 6px 6px 0",
-            padding: "1rem 1.25rem", marginBottom: "1.75rem",
-            fontSize: "0.88rem", color: "var(--text)", lineHeight: 1.6,
-          }}>
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--accent)", marginRight: "0.75rem", letterSpacing: "0.08em" }}>
-              SUMMARY
-            </span>
+          <div className="result-summary">
+            <strong style={{ display: "block", marginBottom: "0.25rem", color: "var(--accent)" }}>A quick read</strong>
             {result.summary}
           </div>
 
-          {/* Scores */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1rem", marginBottom: "1rem" }}>
+          <div className="result-score-grid">
             <ScoreCard label="Manipulation Score" score={result.manipulation_score} sublabel={result.manipulation_label} />
             <ScoreCard label="Toxicity Score" score={result.toxicity_score} sublabel={result.toxicity_score >= 65 ? "High" : result.toxicity_score >= 35 ? "Moderate" : "Low"} />
             <ScoreCard label="Misinfo Indicators" score={result.misinfo_score} sublabel={result.misinfo_score >= 65 ? "High" : result.misinfo_score >= 35 ? "Moderate" : "Low"} description={result.misinfo_label} />
           </div>
 
-          {/* Charts */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+          <div className="result-detail-grid">
             <EmotionChart emotions={result.emotions} />
             <BiasIndicator biasLabel={result.bias_label} biasScore={result.bias_score} />
           </div>
 
-          {/* Highlighted text */}
           <div style={{ marginBottom: "1rem" }}>
             <HighlightedText text={inputText} triggerPhrases={result.trigger_phrases} />
           </div>
 
-          {/* Explainable AI */}
-          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "6px", padding: "1.25rem" }}>
-            <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.65rem", color: "var(--text-muted)", letterSpacing: "0.08em", marginBottom: "1rem" }}>
-              EXPLAINABLE AI — TOP INFLUENTIAL WORDS
+          <div className="content-card">
+            <div style={{ color: "var(--text-muted)", fontSize: "0.78rem", fontWeight: 600, marginBottom: "1rem" }}>
+              Words that influenced the score
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
               {result.shap_top_words.map(({ word, importance }, i) => {
@@ -165,8 +143,8 @@ export default function Analyze() {
                 );
               })}
             </div>
-            <p style={{ marginTop: "0.85rem", fontSize: "0.72rem", color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
-              Brighter = more influential to the manipulation score.
+            <p style={{ marginTop: "0.85rem", fontSize: "0.75rem", color: "var(--text-muted)" }}>
+              More prominent words had a stronger influence on the manipulation score.
             </p>
           </div>
         </div>

@@ -18,82 +18,31 @@ export default function Navbar() {
   ];
 
   return (
-    <nav style={{
-      borderBottom: "1px solid var(--border)",
-      padding: "0 2rem",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      height: "56px",
-      position: "sticky",
-      top: 0,
-      background: "var(--bg)",
-      zIndex: 100,
-    }}>
-      <Link to="/" style={{
-        fontFamily: "var(--font-mono)",
-        fontSize: "0.85rem",
-        letterSpacing: "0.08em",
-        color: "var(--accent)",
-      }}>
-        MEDIAWATCH
+    <nav className="site-nav" aria-label="Main navigation">
+      <Link to="/" className="brand">
+        <span className="brand-mark" aria-hidden="true">m</span>
+        <span>MediaWatch</span>
       </Link>
 
-      <div style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
+      <div className="nav-links">
         {links.map(({ to, label }) => (
           <Link
             key={to}
             to={to}
-            style={{
-              fontSize: "0.85rem",
-              color: pathname === to ? "var(--text)" : "var(--text-muted)",
-              borderBottom: pathname === to ? "1px solid var(--accent)" : "none",
-              paddingBottom: "2px",
-            }}
+            className={`nav-link${pathname === to ? " active" : ""}`}
+            aria-current={pathname === to ? "page" : undefined}
           >
             {label}
           </Link>
         ))}
 
         {userEmail ? (
-          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            <span style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.68rem",
-              color: "var(--text-muted)",
-            }}>
-              {userEmail}
-            </span>
-            <button
-              onClick={handleLogout}
-              style={{
-                background: "transparent",
-                border: "1px solid var(--border)",
-                borderRadius: "4px",
-                padding: "3px 10px",
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.68rem",
-                color: "var(--text-muted)",
-                cursor: "pointer",
-              }}
-            >
-              logout
-            </button>
+          <div className="nav-account">
+            <span className="nav-email" title={userEmail}>{userEmail}</span>
+            <button className="nav-button" onClick={handleLogout}>Log out</button>
           </div>
         ) : (
-          <Link
-            to="/auth"
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.72rem",
-              color: "var(--accent)",
-              border: "1px solid var(--accent)",
-              borderRadius: "4px",
-              padding: "3px 10px",
-            }}
-          >
-            login
-          </Link>
+          <Link className="nav-login" to="/auth">Log in</Link>
         )}
       </div>
     </nav>
